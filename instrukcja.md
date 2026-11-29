@@ -1,6 +1,6 @@
 # Siłka — instrukcja administracyjna
 
-Stan opisany na **11 października 2026 r.** Dokument dotyczy naszego istniejącego projektu, a nie przykładowej konfiguracji. Nazwy zakładek w panelach usług mogą się zmieniać; podane linki i nazwy ustawień pomagają je odnaleźć.
+Podstawowy opis pochodzi z **11 października 2026 r.** Późniejsze aktualizacje mają własne daty; konfigurację Codex Cloud dopisano **29 listopada 2026 r.** Dokument dotyczy naszego istniejącego projektu, a nie przykładowej konfiguracji. Nazwy zakładek w panelach usług mogą się zmieniać; podane linki i nazwy ustawień pomagają je odnaleźć.
 
 **Najważniejsze:** Vercel publikuje aplikację, Supabase przechowuje konta i dane, a GitHub przechowuje kod. Wdrożenie aplikacji nie aktualizuje automatycznie bazy. Usunięcie aplikacji z telefonu nie jest kopią ani usunięciem konta.
 
@@ -23,6 +23,7 @@ Stan opisany na **11 października 2026 r.** Dokument dotyczy naszego istniejąc
 15. [Koszty i okresowe utrzymanie](#utrzymanie)
 16. [Co jeszcze wymaga przygotowania](#ograniczenia)
 17. [Słownik i dokumentacja projektu](#slownik)
+18. [Zmiany w kodzie z telefonu przez Codex Cloud](#codex-cloud)
 
 <a id="mapa"></a>
 ## 1. Szybka mapa zadań
@@ -30,6 +31,7 @@ Stan opisany na **11 października 2026 r.** Dokument dotyczy naszego istniejąc
 | Chcę… | Gdzie i co robię |
 | --- | --- |
 | Korzystać z Siłki | [Otwieram aplikację](https://silka-jureczko.vercel.app) lub ikonę PWA na telefonie. |
+| Zlecić zmianę kodu z telefonu | W Codexie wybieram chmurę i środowisko „Siłka”, następnie opisuję zmianę. [Instrukcja](#codex-cloud). |
 | Dodać osobę | Supabase → Authentication → Users → Add user → Create new user. [Instrukcja](#konta). |
 | Sprawdzić, czy kod się opublikował | Vercel → projekt `silka` → Deployments → status, commit i środowisko Production. |
 | Opublikować zmianę interfejsu | Sprawdzam kod, commituję wybrane pliki, pushuję na `main`, kontroluję wdrożenie. [Instrukcja](#publikacja). |
@@ -697,3 +699,39 @@ Pliki, do których warto wracać w repozytorium:
 - `nuxt.config.ts`, `vercel.json`, `package.json` — rzeczywista konfiguracja budowania i publikacji.
 
 W razie rozbieżności pomiędzy opisem a późniejszą konfiguracją sprawdź panel właściwego projektu, bieżące pliki i historię migracji, a następnie uaktualnij tę instrukcję. Nie stosuj starej procedury bez sprawdzenia środowiska, do którego zapisuje.
+
+<a id="codex-cloud"></a>
+## 18. Zmiany w kodzie z telefonu przez Codex Cloud
+
+Aktualizacja 29.11.2026. Siłka działa na Vercelu i Supabase, a Codex Cloud służy do pracy nad jej kodem bez uruchamiania własnego komputera. Projekt lokalny na Macu i zadanie chmurowe mają osobne pliki. Otwarcie tego samego lokalnego czatu na telefonie nie przenosi wykonywania poleceń do chmury.
+
+### Jak zlecić zmianę
+
+1. Zaloguj się na telefonie na to samo konto ChatGPT, na którym skonfigurowano środowisko.
+2. Otwórz Codexa i wybierz opublikowane środowisko **Siłka**, z repozytorium `PawelJureczko/silka`. Na komputerze i w przeglądarce służy do tego wybór **Work in / Lokalizacja → Cloud / Chmura**. Nazwy kontrolek zależą od wersji aplikacji.
+3. Opisz zmianę i sposób jej sprawdzenia. Możesz napisać: „Przeczytaj AGENTS.md i PROJECT.md. Dodaj [opis zmiany]. Sprawdź odpowiednie testy i build. Pokaż wynik przed publikacją”.
+4. Wracaj do tego samego zadania, aby kontynuować jego niezapisane zmiany. Nowe zadanie ma własny katalog pracy. Przy kolejnej pracy zacznij od aktualnego kodu GitHuba i nie nadpisuj istniejących zmian w zadaniu.
+5. Po sprawdzeniu wyniku zleć commit i push albo otwarcie PR. Push na produkcyjną gałąź `main` uruchamia dotychczasowe wdrożenie Vercel. Sprawdź właściwy commit i status Ready.
+6. W Siłce zainstalowanej jako PWA uruchom dostępną aktualizację po zakończeniu treningu i synchronizacji zapisów.
+
+Kod i narzędzia pracują na komputerze chmurowym, więc Mac może być wyłączony. Nie wymaga to przenoszenia produkcyjnej bazy ani zmiany adresu Siłki. Dostęp i limity Codexa zależą od konta ChatGPT; nie włączono osobnego płatnego serwera ani automatycznego dokupowania użycia.
+
+### Utrzymanie środowiska
+
+Konfigurację otwierasz przez **Settings / Ustawienia → Codex Cloud → Environments / Środowiska → Siłka**. Środowisko ma dostępność **Tylko ja**. Zapis wersji roboczej zachowuje ustawienia, a **Publish / Opublikuj** przygotowuje je dla kolejnych zadań. Po zmianie narzędzi lub skryptów sprawdź konfigurację i opublikuj ją ponownie; istniejące zadania zachowują własny stan.
+
+Projekt używa Node 22.23.1 z `.nvmrc`, `npm ci` oraz lockfile npm. Testy bazy i integracji mają korzystać z Supabase uruchomionego w tej samej chmurowej maszynie przez Docker, wyłącznie z fikcyjnymi kontami z `README.md`. Nie podawaj im adresu produkcyjnej bazy. Sekrety produkcyjne nie są potrzebne do tych testów.
+
+Sprawdzono w konfiguracji chmurowej: lint, typecheck, 62 testy jednostkowe, 81 sprawdzeń bazy, 75 testów integracyjnych oraz build PWA. Podgląd Nuxt i statyczny build zwracały stronę logowania i manifest na porcie 3000; build udostępniał też service workera. Nie był to test fizycznego iPhone’a.
+
+Skrypt instalacji i umiejętność uruchamiająca są zapisane w konfiguracji środowiska. Node trafia do `/workspace/.silka-tools/node-22.23.1`, a checkout projektu do `/workspace/silka`. Instrukcja startowa aktywuje właściwy Node w każdej powłoce i ustawia `SUPABASE_HOME=/workspace/.silka-tools/supabase` oraz `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`. Domyślny rejestr obrazów CLI zwracał Forbidden w tej konfiguracji sieci, a Docker Hub działał.
+
+Wewnętrzna kontrola gotowości kontenera Auth zwracała przez proxy kod 403 mimo działającego API. Zapisany start używa `npm run db:start -- --ignore-health-check`, ale następnie wymaga bezpośredniego HTTP 200 z `http://127.0.0.1:54321/auth/v1/health` przez `curl --noproxy '*'` oraz zaliczonego `npm run test:auth`. Samo pominięcie kontroli gotowości nie jest potwierdzeniem działania bazy. Te sprawdzenia przeszły również po ponownym starcie stosu.
+
+Podgląd Nuxt i produkcja to różne uruchomienia. Przy podglądzie przez adres HTTP Preview przeglądarka na telefonie nie odczyta API wskazującego `127.0.0.1` chmurowej maszyny. Takie połączenie działa w przeglądarce na tej samej maszynie; podgląd zewnętrzny wymaga osobno sprawdzonego dostępu do testowego API. Nie zamieniaj testowej bazy na produkcyjną tylko po to, żeby ominąć ten problem.
+
+Migracje produkcyjnego Supabase nadal wymagają odrębnego, autoryzowanego wdrożenia zgodnie z [procedurą migracji](#migracje). Push aplikacji ich nie wykonuje. Środowisko programistyczne nie otrzymuje automatycznie uprawnień administracyjnych do Vercela i Supabase ani sesji logowania z przeglądarki Maca.
+
+Osobiste skille z Maca nie synchronizują się automatycznie. Zasady zapisane w repozytorium, w tym `AGENTS.md`, `PROJECT.md` i `DESIGN.md`, pozostają dostępne. Nie zakładaj, że globalny antislop jest zainstalowany w nowym zadaniu; jeśli zmiana wymaga tego skilla, trzeba udostępnić go także środowisku.
+
+Źródło: [oficjalna dokumentacja Codex Cloud](https://learn.chatgpt.com/docs/environments/cloud-environments).
