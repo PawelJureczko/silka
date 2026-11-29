@@ -80,3 +80,12 @@
 - R-31 PASS: uzasadnienia w tabeli decyzji `DESIGN.md`.
 - UI PASS: źródło i różnice wariantu są podpisane; wynik nie jest automatyczną sugestią zwiększenia ciężaru.
 - Mobile PASS: linki minimum 44 px, przewijany przepływ, brak autofocusa i poziomego overflow w sprawdzonych widokach.
+
+## Dopisanie Planku, 29.11.2026
+
+Zakres obejmuje jeden wpis katalogu i dane istniejącego linku, bez zmiany komponentów, stylów, nawigacji ani formatu serii. Dotychczasowy Delivery Gate powyżej pozostaje właściwy dla tego samego komponentu. Plank ma jawny opis ograniczenia: aplikacja nie zapisuje jeszcze sekund serii i nie interpretuje powtórzeń jako sekund.
+
+- Migracja `20261129000100_add_plank.sql` przeszła lokalnie dwukrotnie: INSERT 1, następnie INSERT 0. Kontrola potwierdziła jeden aktywny wspólny wpis: Mata, Brzuch, bodyweight/bodyweight. Nie zmieniono schematu, RLS, planów ani historii.
+- Na produkcji wpis dodano przez istniejący formularz wspólnego katalogu zalogowanego użytkownika, z tymi samymi metadanymi. Wyszukiwanie pokazało „Wyniki: 1 z 119” i „Plank Mata · Brzuch · masa ciała”. Plik migracji pozwala odtworzyć katalog i pomija zgodny wpis już utworzony przez formularz; nie oznaczano jej jako wykonanej w zdalnej historii migracji.
+- Bezpośrednio odczytano [ACE Front Plank](https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/). Materiał przedstawia wariant na przedramionach. Mapa prowadzi dokładnie do tej instrukcji, bez zgadywania adresu lub osadzania materiałów.
+- 3 istniejące testy instrukcji PASS, lint zmienionego pliku PASS, statyczny build PWA PASS (`a0535d4e-852a-402f-b681-d9544a008a7d`). Nie uruchamiano pełnej baterii integracyjnej, ponieważ nie zmieniano kontraktów ani uprawnień.

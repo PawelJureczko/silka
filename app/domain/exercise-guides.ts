@@ -28,6 +28,7 @@ const entries: readonly Entry[] = [
   ['Odwrotne rozpiętki z hantlami', 'ACE', '34/incline-reverse-fly/', 'Wariant z podparciem klatki o ławkę skośną.'],
   ['Odwrotne spięcia brzucha', 'ACE', '76/reverse-crunch/'],
   ['Pallof press na wyciągu', 'ACE', '332/standing-anti-rotation-press/'],
+  ['Plank', 'ACE', '32/front-plank/', 'Deska na przedramionach. Utrzymanie pozycji mierzy się czasem; aplikacja nie zapisuje jeszcze sekund serii.'],
   ['Podciąganie', 'ACE', '191/pull-ups/'],
   ['Podciąganie podchwytem', 'ACE', '190/chin-ups/'],
   ['Podciąganie z asystą', 'StrengthLog', 'assisted-pull-up/'],
