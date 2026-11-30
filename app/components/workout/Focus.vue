@@ -41,7 +41,10 @@ function choose(id: string) {
       <p class="mt-3 text-sm text-secondary">
         {{ target.exercise.equipment }} · {{ ({ total: 'kg łącznie', per_hand: 'kg na rękę', bodyweight: 'masa ciała + dodatkowe kg', assistance: 'kg asysty' })[target.exercise.weightConvention] }}
       </p>
-      <ExercisesGuideLink :name="target.exercise.name" />
+      <ExercisesGuide
+        :name="target.exercise.name"
+        :exercise-id="target.exercise.exerciseId"
+      />
       <WorkoutPreviousDecision :previous="previous.find(item => item.workoutExerciseId === target?.exercise.id)" />
       <button
         type="button"
