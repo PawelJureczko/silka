@@ -405,7 +405,10 @@ useHead({ title: () => `${session.value?.workoutName ?? 'Trening'} — Siłka` }
                 </p>
               </div>
             </div>
-            <ExercisesGuideLink :name="exercise.name" />
+            <ExercisesGuide
+              :name="exercise.name"
+              :exercise-id="exercise.exerciseId"
+            />
             <WorkoutPreviousDecision
               v-if="session.status === 'active'"
               :previous="local?.previous.find(item => item.workoutExerciseId === exercise.id)"
