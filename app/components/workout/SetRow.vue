@@ -57,12 +57,18 @@ onBeforeUnmount(() => emit('validity', false, props.set.id))
     <p class="mb-3 text-xs text-secondary">
       Plan: {{ set.plannedRepsMin === null ? 'dodatkowa seria' : `${set.plannedRepsMin}–${set.plannedRepsMax} powt.` }}<span v-if="set.plannedWeightKg !== null"> · {{ String(set.plannedWeightKg).replace('.', ',') }} kg</span>
     </p>
-    <p
-      v-if="previous"
-      class="mb-3 text-sm text-secondary"
+    <div
+      v-if="previous || $slots['previous-action']"
+      class="mb-3 flex flex-wrap items-center justify-between gap-x-3"
     >
-      Poprzednio: {{ previous.reps }} powt.<span v-if="previous.weightKg !== null"> × {{ String(previous.weightKg).replace('.', ',') }} kg</span>
-    </p>
+      <p
+        v-if="previous"
+        class="text-sm text-secondary"
+      >
+        Poprzednio: {{ previous.reps }} powt.<span v-if="previous.weightKg !== null"> × {{ String(previous.weightKg).replace('.', ',') }} kg</span>
+      </p>
+      <slot name="previous-action" />
+    </div>
     <div class="grid grid-cols-2 gap-3">
       <label class="text-xs text-secondary">Powtórzenia<UiDecimalInput
         v-model="reps"
