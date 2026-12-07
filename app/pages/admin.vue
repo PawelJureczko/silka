@@ -6,14 +6,7 @@ const { status, retry } = useAdminAccess()
 
 <template>
   <div>
-    <template v-if="status === 'allowed'">
-      <UiPageHeading
-        eyebrow="Admin"
-        title="Panel admina"
-        description="Zarządzaj wspólnym katalogiem ćwiczeń."
-      />
-      <AdminAtlas />
-    </template>
+    <NuxtPage v-if="status === 'allowed'" />
     <UiPageHeading
       v-else-if="status === 'denied'"
       title="401"
