@@ -257,7 +257,7 @@ Każda prywatna tabela ma `user_id`. Identyfikatory są UUID. W tabelach edytowa
 | `workout_sets` | `user_id`, `workout_exercise_id`, `position`, `set_type`, planowane zakresy i ciężar, `reps` nullable, `weight_kg` nullable, `status`, `completed_at` nullable |
 | `deleted_workout_sessions` | `session_id` i `user_id` jako złożony PK; tylko znacznik zapobiegający odtworzeniu usuniętej sesji, bez wyników i nazw |
 
-Flaga `profiles.is_admin` nie zmienia istniejących zasad dostępu ani nie uruchamia panelu. RLS nadal ogranicza odczyt do własnego profilu, a aplikacja nie może zapisać flagi przy tworzeniu ani edycji profilu. Nadanie roli konkretnemu kontu jest osobną operacją administracyjną; żadnego konta produkcyjnego nie zapisujemy w migracjach.
+Flaga `profiles.is_admin` dodaje pozycję „Admin” do nawigacji tylko po potwierdzonym odczycie roli zalogowanego konta. Przy wejściu na `/admin` aplikacja ponownie sprawdza flagę i pokazuje „TODO” albo ekran odmowy „401”. To ekran w statycznej PWA; dokument HTML jest wspólną powłoką, a widok nie zwraca żadnych danych administracyjnych. Brak połączenia nie daje dostępu. RLS nadal ogranicza odczyt flagi do własnego profilu, a klient nie może jej zapisać. Przyszłe akcje panelu muszą sprawdzać rolę niezależnie po stronie bazy lub API.
 
 Relacje:
 

@@ -1,11 +1,15 @@
 <script setup lang="ts">
 const route = useRoute()
-const items = [
+const { showNav } = useAdminAccess()
+const baseItems = [
   { to: '/', label: 'Start', icon: 'home' },
   { to: '/plans', label: 'Plany', icon: 'plan' },
   { to: '/progress', label: 'Postępy', icon: 'progress' },
   { to: '/profile', label: 'Profil', icon: 'user' },
 ] as const
+const adminItem = { to: '/admin', label: 'Admin', icon: 'shield' } as const
+const items = computed(() => showNav.value ? [...baseItems, adminItem] : baseItems)
+
 function isActive(to: string) {
   return to === '/' ? route.path === '/' || route.path.startsWith('/workouts/') : route.path === to || route.path.startsWith(`${to}/`)
 }
@@ -16,7 +20,10 @@ function isActive(to: string) {
     aria-label="Główna nawigacja"
     class="fixed inset-x-0 bottom-0 z-20 border-t border-white/15 bg-background px-3 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] min-[1000px]:static min-[1000px]:border-0 min-[1000px]:p-0"
   >
-    <div class="mx-auto grid max-w-lg grid-cols-4 gap-2 min-[1000px]:flex min-[1000px]:gap-1">
+    <div
+      class="mx-auto grid max-w-lg gap-2 min-[1000px]:flex min-[1000px]:gap-1"
+      :class="showNav ? 'grid-cols-5' : 'grid-cols-4'"
+    >
       <NuxtLink
         v-for="item in items"
         :key="item.to"
