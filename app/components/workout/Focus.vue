@@ -52,7 +52,7 @@ function choose(id: string) {
         :disabled="!editable || busy"
         @click="$emit('replace', target.exercise.id)"
       >
-        Podmień ćwiczenie z katalogu
+        Zamienniki ćwiczenia
       </button>
       <details
         v-if="target.exercise.notes"

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import type { CatalogExercise } from '~/services/plans'
+import { exerciseSubstitutes } from '~/domain/exercise-substitutes'
 
-const props = withDefaults(defineProps<{ browse?: boolean }>(), { browse: false })
+const props = withDefaults(defineProps<{ browse?: boolean, replacing?: Pick<CatalogExercise, 'id' | 'name' | 'equipment'> }>(), { browse: false })
 const emit = defineEmits<{ select: [exercise: CatalogExercise], close: [] }>()
-const { items, groups, muscleGroups, total, search, pending, error, load } = useCatalog()
+const { catalog, items, groups, muscleGroups, total, search, pending, error, load } = useCatalog()
 const creating = ref(false)
 const view = ref<'alphabetical' | 'muscles'>('alphabetical')
 const selectedGroup = ref('')
 const visibleGroups = computed(() => groups.value.filter(group => !selectedGroup.value || group.name === selectedGroup.value))
 const resultCount = computed(() => view.value === 'muscles' ? visibleGroups.value.reduce((count, group) => count + group.exercises.length, 0) : items.value.length)
 const resultsId = useId()
+const showSuggestions = computed(() => Boolean(props.replacing) && !props.browse && !search.value.trim() && !pending.value && !error.value && total.value > 0)
+const suggestions = computed(() => props.replacing && showSuggestions.value ? exerciseSubstitutes(props.replacing, catalog.value) : null)
 onMounted(() => load())
 function created(exercise: CatalogExercise) {
   creating.value = false
@@ -45,6 +48,11 @@ function created(exercise: CatalogExercise) {
       @cancel="creating = false"
     />
     <template v-else>
+      <PlansExerciseSuggestions
+        v-if="showSuggestions"
+        :suggestions="suggestions"
+        @select="emit('select', $event)"
+      />
       <label class="block text-sm">Szukaj w katalogu
         <input
           v-model="search"
