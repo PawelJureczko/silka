@@ -245,7 +245,7 @@ Każda prywatna tabela ma `user_id`. Identyfikatory są UUID. W tabelach edytowa
 
 | Tabela | Główne pola poza identyfikatorami i znacznikami czasu |
 | --- | --- |
-| `profiles` | `user_id` jako PK i FK do `auth.users`, `display_name`, `training_goal`, `timezone`, `preferences` |
+| `profiles` | `user_id` jako PK i FK do `auth.users`, `display_name`, `training_goal`, `timezone`, `preferences`, `is_admin` (`false` domyślnie; ustawiane administracyjnie) |
 | `exercises` | `owner_id` zawsze `null` (pole zachowane dla zgodności), `name`, `equipment`, `muscle_group`, `load_mode`, `weight_convention`, `weight_increment_kg`, `archived_at` |
 | `training_plans` | `user_id`, `name`, `description`, `revision`, `archived_at` |
 | `plan_assignments` | `user_id`, `plan_id`, `is_active`, `starts_on` |
@@ -256,6 +256,8 @@ Każda prywatna tabela ma `user_id`. Identyfikatory są UUID. W tabelach edytowa
 | `workout_exercises` | `user_id`, `session_id`, `exercise_id`, `exercise_name_snapshot`, `equipment_snapshot`, `load_mode_snapshot`, `weight_convention_snapshot`, `position`, `rest_seconds`, `notes` |
 | `workout_sets` | `user_id`, `workout_exercise_id`, `position`, `set_type`, planowane zakresy i ciężar, `reps` nullable, `weight_kg` nullable, `status`, `completed_at` nullable |
 | `deleted_workout_sessions` | `session_id` i `user_id` jako złożony PK; tylko znacznik zapobiegający odtworzeniu usuniętej sesji, bez wyników i nazw |
+
+Flaga `profiles.is_admin` nie zmienia istniejących zasad dostępu ani nie uruchamia panelu. RLS nadal ogranicza odczyt do własnego profilu, a aplikacja nie może zapisać flagi przy tworzeniu ani edycji profilu. Nadanie roli konkretnemu kontu jest osobną operacją administracyjną; żadnego konta produkcyjnego nie zapisujemy w migracjach.
 
 Relacje:
 
