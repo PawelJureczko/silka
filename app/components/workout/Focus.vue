@@ -71,27 +71,41 @@ function choose(id: string) {
       >
         <section
           class="mb-5 space-y-2 border-t border-white/15 pt-4"
-          aria-label="Obciążenie do kolejnej serii"
+          aria-label="Serie z poprzedniego treningu"
         >
           <template v-if="restHistory?.sets.length">
-            <p class="text-sm text-secondary">
-              {{ restHistory.exact ? 'Poprzednio w tej serii' : 'Poprzedni trening tego ćwiczenia (brak tej serii)' }}
+            <p class="text-sm font-semibold">
+              Serie z poprzedniego treningu
             </p>
-            <ul class="space-y-1">
+            <ul class="divide-y divide-white/10">
               <li
                 v-for="set in restHistory.sets"
                 :key="set.position"
-                class="text-2xl leading-snug font-semibold tabular-nums"
+                class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-2 py-2 text-sm tabular-nums"
+                :class="set.position === restHistory.matchingPosition ? 'bg-accent/10 font-semibold text-accent' : 'text-secondary'"
               >
-                {{ recordedSetLabel(set, target.exercise.weightConvention) }}
+                <span>
+                  Seria {{ set.position + 1 }}<span v-if="set.setType === 'warmup'"> · rozgrzewka</span>
+                  <span
+                    v-if="set.position === restHistory.matchingPosition"
+                    class="block text-xs"
+                  >Następna seria</span>
+                </span>
+                <span>{{ recordedSetLabel(set, target.exercise.weightConvention) }}</span>
               </li>
             </ul>
+            <p
+              v-if="restHistory.matchingPosition === null"
+              class="text-sm text-secondary"
+            >
+              W poprzednim treningu nie było odpowiednika dla następnej serii.
+            </p>
           </template>
           <p
             v-else
             class="text-sm text-secondary"
           >
-            Brak poprzedniego wyniku dla tej serii. Dobierz obciążenie przed jej rozpoczęciem.
+            Brak zapisanych serii z poprzedniego treningu tego ćwiczenia.
           </p>
         </section>
         <WorkoutRestTimer

@@ -16,25 +16,27 @@ test('tryb serii: odtwarza pierwszą oczekującą, pomija wykonane i pozwala zmi
   assert.equal(nextWorkoutSet(workout, '2'), null)
 })
 
-test('przerwa: porównuje właściwe ćwiczenie, pozycję i rodzaj kolejnej serii', () => {
+test('przerwa: pokazuje wszystkie serie właściwego ćwiczenia w kolejności i wyróżnia dokładne dopasowanie', () => {
   const exercise = { id: 'next-exercise', sets: [{ setType: 'warmup' }, { setType: 'working' }, { setType: 'working' }] }
-  const history = [{ workoutExerciseId: 'next-exercise', startedAt: '2026-10-30T10:00:00Z', sets: [
+  const sets = [
     { position: 0, setType: 'warmup', reps: 15, weightKg: 8 },
     { position: 1, setType: 'working', reps: 12, weightKg: 16 },
     { position: 2, setType: 'working', reps: 10, weightKg: 18 },
-  ] }]
-  const result = previousRestSets(exercise, 2, history)
-  assert.equal(result.exact, true)
-  assert.deepEqual(result.sets, [history[0].sets[2]])
-  assert.deepEqual(previousRestSets({ ...exercise, id: 'replacement' }, 2, history).sets, [])
-  assert.deepEqual(previousRestSets(exercise, 0, [{ ...history[0], sets: history[0].sets.slice(1) }]).sets, [])
+  ]
+  const history = [{ workoutExerciseId: exercise.id, sets: [sets[2], sets[0], sets[1]] }]
+  assert.deepEqual(previousRestSets(exercise, 1, history), { matchingPosition: 1, sets })
+  assert.deepEqual(previousRestSets(exercise, 0, history), { matchingPosition: 0, sets })
+  assert.deepEqual(previousRestSets({ ...exercise, id: 'replacement' }, 1, history), { matchingPosition: null, sets: [] })
+  assert.deepEqual(history[0].sets.map(set => set.position), [2, 0, 1])
 })
 
-test('przerwa: nowa seria pokazuje tylko zgodne serie ostatniej sesji, bez udawania dopasowania', () => {
+test('przerwa: nowa seria lub inny rodzaj serii pokazują historię bez wyróżniania', () => {
   const exercise = { id: 'next-exercise', sets: [{ setType: 'working' }, { setType: 'working' }, { setType: 'working' }] }
-  const sets = [{ position: 0, setType: 'working', reps: 12, weightKg: 16 }, { position: 1, setType: 'working', reps: 10, weightKg: 18 }]
-  assert.deepEqual(previousRestSets(exercise, 2, [{ workoutExerciseId: exercise.id, sets }]), { exact: false, sets })
-  assert.deepEqual(previousRestSets(exercise, 0, []), { exact: false, sets: [] })
+  const sets = [{ position: 0, setType: 'warmup', reps: 12, weightKg: 16 }, { position: 1, setType: 'working', reps: 10, weightKg: 18 }]
+  const history = [{ workoutExerciseId: exercise.id, sets }]
+  assert.deepEqual(previousRestSets(exercise, 2, history), { matchingPosition: null, sets })
+  assert.deepEqual(previousRestSets(exercise, 0, history), { matchingPosition: null, sets })
+  assert.deepEqual(previousRestSets(exercise, 0, []), { matchingPosition: null, sets: [] })
 })
 
 test('przerwa: wynik zachowuje przecinek, zero, brak ciężaru oraz konwencję obciążenia', () => {

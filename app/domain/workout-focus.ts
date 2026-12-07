@@ -12,9 +12,9 @@ export function nextWorkoutSet(workout: Workout, selectedId: string | null = nul
 export function previousRestSets(exercise: WorkoutExercise, setIndex: number, previous: PreviousSets) {
   const set = exercise.sets[setIndex]
   const history = previous.find(item => item.workoutExerciseId === exercise.id)
-  const sameType = history?.sets.filter(item => item.setType === set?.setType) ?? []
-  const matching = sameType.find(item => item.position === setIndex)
-  return { exact: Boolean(matching), sets: matching ? [matching] : sameType }
+  const sets = (history?.sets ?? []).toSorted((a, b) => a.position - b.position)
+  const matchingPosition = sets.find(item => item.position === setIndex && item.setType === set?.setType)?.position ?? null
+  return { matchingPosition, sets }
 }
 
 export function recordedSetLabel(set: { reps: number, weightKg: number | null }, convention: WorkoutExercise['weightConvention']) {
