@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '#shared/types/database.generated'
+import { exerciseGuideFields } from '#shared/schemas/exercise-guide'
+import { z } from 'zod'
 import { planSchema, exerciseSchema } from '#shared/schemas/plans'
 import type { ExerciseInput, PlanExport, PlanInput } from '#shared/schemas/plans'
 
@@ -37,6 +39,16 @@ export async function fetchExercisesByIds(client: Client, ids: string[]) {
   const { data, error } = await client.from('exercises').select('*').in('id', [...new Set(ids)])
   if (error) throw new Error('Nie udało się pobrać ćwiczeń planu.')
   return data
+}
+
+export async function fetchExerciseGuideOverrides(client: Client, ids: string[], signal: AbortSignal) {
+  if (!ids.length) return {}
+  const { data, error } = await client.from('exercises').select('id,instructions,guide_url')
+    .in('id', ids).abortSignal(AbortSignal.any([signal, AbortSignal.timeout(8000)]))
+  if (error) return {}
+  const parsed = exerciseGuideFields.extend({ id: z.uuid() }).array().safeParse(data)
+  if (!parsed.success) return {}
+  return Object.fromEntries(parsed.data.map(({ id, ...guide }) => [id, guide]))
 }
 
 export async function createExercise(client: Client, input: ExerciseInput, id: string) {

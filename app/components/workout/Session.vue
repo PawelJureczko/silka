@@ -2,6 +2,8 @@
 import type { PlanReplacementContext, WorkoutSet } from '#shared/schemas/workouts'
 import { exerciseSchema } from '#shared/schemas/plans'
 import type { CatalogExercise } from '~/services/plans'
+import { fetchExerciseGuideOverrides } from '~/services/plans'
+import type { ExerciseGuideFields } from '#shared/schemas/exercise-guide'
 import { finishWorkout, workoutSummary } from '~/domain/workouts'
 import { replaceWorkoutExercise } from '~/domain/workout-replacement'
 import { signalNextSet } from '~/services/workout-feedback'
@@ -15,6 +17,24 @@ const profile = useProfile()
 const client = usePlanClient()
 const { user } = useAuthState()
 const { session, local, deleted, loading, pageError, error, storageError, syncing, saving, deleting, update, sync, load, cancelStart, remove, changeDecision } = useWorkoutPage(props.id)
+const pwa = usePwaState()
+const guides = shallowRef<Record<string, ExerciseGuideFields>>({})
+const catalogIds = computed(() => [...new Set(session.value?.exercises.map(item => item.exerciseId) ?? [])].sort().join(','))
+watch([catalogIds, () => pwa.value.offline, () => user.value?.id], async ([ids, offline, owner], _, onCleanup) => {
+  if (!ids || offline || !owner) {
+    guides.value = {}
+    return
+  }
+  const run = new AbortController()
+  onCleanup(() => run.abort())
+  try {
+    const current = await fetchExerciseGuideOverrides(client, ids.split(','), run.signal)
+    if (!run.signal.aborted) guides.value = current
+  }
+  catch {
+    if (!run.signal.aborted) guides.value = {}
+  }
+}, { immediate: true })
 const invalid = ref<Record<string, boolean>>({})
 const finishDialog = ref<'completed' | 'abandoned' | null>(null)
 const discardDialog = ref(false)
@@ -342,6 +362,7 @@ useHead({ title: () => `${session.value?.workoutName ?? 'Trening'} — Siłka` }
           v-model:selected-id="selectedSetId"
           :session="session"
           :previous="local?.previous ?? []"
+          :guides="guides"
           :editable="editable"
           :decision-editable="decisionEditable"
           :busy="saving > 0 || invalidCount > 0"
@@ -408,6 +429,7 @@ useHead({ title: () => `${session.value?.workoutName ?? 'Trening'} — Siłka` }
             <ExercisesGuide
               :name="exercise.name"
               :exercise-id="exercise.exerciseId"
+              :override="guides[exercise.exerciseId]"
             />
             <WorkoutPreviousDecision
               v-if="session.status === 'active'"

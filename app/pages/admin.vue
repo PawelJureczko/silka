@@ -6,10 +6,14 @@ const { status, retry } = useAdminAccess()
 
 <template>
   <div>
-    <UiPageHeading
-      v-if="status === 'allowed'"
-      title="TODO"
-    />
+    <template v-if="status === 'allowed'">
+      <UiPageHeading
+        eyebrow="Admin"
+        title="Panel admina"
+        description="Zarządzaj wspólnym katalogiem ćwiczeń."
+      />
+      <AdminAtlas />
+    </template>
     <UiPageHeading
       v-else-if="status === 'denied'"
       title="401"

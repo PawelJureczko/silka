@@ -71,6 +71,7 @@ function play(exercise: CatalogExercise) {
       <ExercisesGuide
         :name="exercise.name"
         :exercise-id="exercise.id"
+        :override="exercise"
         :class="selectable ? 'px-3 pb-2' : 'pb-2'"
       />
     </li>
