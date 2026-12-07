@@ -1,16 +1,26 @@
 <script setup lang="ts">
 import type { Workout, WorkoutSet, PreviousSets, NextLoadDecision } from '#shared/schemas/workouts'
-import { nextWorkoutSet, previousRestSets, recordedSetLabel } from '~/domain/workout-focus'
+import { nextWorkoutSet, previousRestSets } from '~/domain/workout-focus'
 
 const props = defineProps<{ session: Workout, previous: PreviousSets, editable: boolean, decisionEditable: boolean, busy: boolean }>()
 defineEmits<{ change: [exerciseId: string, set: WorkoutSet], decision: [exerciseId: string, decision: NextLoadDecision], validity: [id: string, invalid: boolean], stop: [], extend: [], finish: [], list: [], replace: [exerciseId: string] }>()
 const selectedId = defineModel<string | null>('selectedId', { default: null })
 const selectionOpen = ref(false)
+const historyOpen = ref(false)
+const historyTrigger = useTemplateRef<HTMLButtonElement>('historyTrigger')
 const target = computed(() => nextWorkoutSet(props.session, selectedId.value))
 const completed = computed(() => props.session.exercises.reduce((sum, item) => sum + item.sets.filter(set => set.status === 'completed').length, 0))
 const total = computed(() => props.session.exercises.reduce((sum, item) => sum + item.sets.length, 0))
 const previousSet = computed(() => target.value ? props.previous.find(item => item.workoutExerciseId === target.value?.exercise.id)?.sets.find(set => set.position === target.value?.setIndex && set.setType === target.value?.set.setType) : undefined)
-const restHistory = computed(() => target.value ? previousRestSets(target.value.exercise, target.value.setIndex, props.previous) : null)
+const history = computed(() => target.value ? previousRestSets(target.value.exercise, target.value.setIndex, props.previous) : null)
+watch([() => target.value?.set.id, () => Boolean(props.session.restEndsAt)], () => {
+  historyOpen.value = false
+})
+async function closeHistory() {
+  historyOpen.value = false
+  await nextTick()
+  historyTrigger.value?.focus()
+}
 function choose(id: string) {
   selectedId.value = id
   selectionOpen.value = false
@@ -73,40 +83,18 @@ function choose(id: string) {
           class="mb-5 space-y-2 border-t border-white/15 pt-4"
           aria-label="Serie z poprzedniego treningu"
         >
-          <template v-if="restHistory?.sets.length">
-            <p class="text-sm font-semibold">
-              Serie z poprzedniego treningu
-            </p>
-            <ul class="divide-y divide-white/10">
-              <li
-                v-for="set in restHistory.sets"
-                :key="set.position"
-                class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-2 py-2 text-sm tabular-nums"
-                :class="set.position === restHistory.matchingPosition ? 'bg-accent/10 font-semibold text-accent' : 'text-secondary'"
-              >
-                <span>
-                  Seria {{ set.position + 1 }}<span v-if="set.setType === 'warmup'"> · rozgrzewka</span>
-                  <span
-                    v-if="set.position === restHistory.matchingPosition"
-                    class="block text-xs"
-                  >Następna seria</span>
-                </span>
-                <span>{{ recordedSetLabel(set, target.exercise.weightConvention) }}</span>
-              </li>
-            </ul>
-            <p
-              v-if="restHistory.matchingPosition === null"
-              class="text-sm text-secondary"
-            >
-              W poprzednim treningu nie było odpowiednika dla następnej serii.
-            </p>
-          </template>
           <p
-            v-else
-            class="text-sm text-secondary"
+            v-if="history?.sets.length"
+            class="text-sm font-semibold"
           >
-            Brak zapisanych serii z poprzedniego treningu tego ćwiczenia.
+            Serie z poprzedniego treningu
           </p>
+          <WorkoutPreviousSetList
+            v-if="history"
+            :history="history"
+            :convention="target.exercise.weightConvention"
+            matching-label="Następna seria"
+          />
         </section>
         <WorkoutRestTimer
           :ends-at="session.restEndsAt"
@@ -132,7 +120,22 @@ function choose(id: string) {
           focused
           @change="$emit('change', target.exercise.id, $event)"
           @validity="(invalid, id) => $emit('validity', id, invalid)"
-        />
+        >
+          <template
+            v-if="history?.sets.length"
+            #previous-action
+          >
+            <button
+              ref="historyTrigger"
+              type="button"
+              class="min-h-11 shrink-0 text-sm font-medium text-accent underline underline-offset-4"
+              aria-haspopup="dialog"
+              @click="historyOpen = true"
+            >
+              Poprzedni trening
+            </button>
+          </template>
+        </WorkoutSetRow>
       </div>
       <WorkoutLoadDecision
         :name="target.exercise.name"
@@ -169,6 +172,22 @@ function choose(id: string) {
         Zakończ i podsumuj trening
       </UiBaseButton>
     </section>
+    <UiDialog
+      v-if="historyOpen && target && history?.sets.length && !session.restEndsAt"
+      title="Poprzedni trening"
+      @close="closeHistory"
+    >
+      <div class="space-y-3">
+        <p class="font-medium">
+          {{ target.exercise.name }}
+        </p>
+        <WorkoutPreviousSetList
+          :history="history"
+          :convention="target.exercise.weightConvention"
+          matching-label="Odpowiednik bieżącej serii"
+        />
+      </div>
+    </UiDialog>
     <UiDialog
       v-if="selectionOpen"
       title="Wybierz ćwiczenie"
