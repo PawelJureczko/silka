@@ -142,14 +142,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string,"is_admin": boolean,"preferences": NonNullable<Json>,"timezone": string,"training_goal": string,"updated_at": string,"user_id": string
+                    "created_at": string,"display_name": string,"is_admin": boolean,"preferences": NonNullable<Json>,"share_workouts_with_admin": boolean,"timezone": string,"training_goal": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string,"is_admin"?: boolean,"preferences"?: NonNullable<Json>,"timezone"?: string,"training_goal"?: string,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"display_name"?: string,"is_admin"?: boolean,"preferences"?: NonNullable<Json>,"share_workouts_with_admin"?: boolean,"timezone"?: string,"training_goal"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"is_admin"?: boolean,"preferences"?: NonNullable<Json>,"timezone"?: string,"training_goal"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"display_name"?: string,"is_admin"?: boolean,"preferences"?: NonNullable<Json>,"share_workouts_with_admin"?: boolean,"timezone"?: string,"training_goal"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
 
@@ -242,6 +242,9 @@ isOneToOne: false
           Functions: {
             "activate_training_plan":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_workout_view":
+{ Args: { "p_page"?: number,"p_session"?: string,"p_target"?: string }; Returns: Json
                            },
 "ai_text":
 { Args: { "maximum": number,"value": Json }; Returns: undefined
