@@ -419,7 +419,7 @@ useHead({ title: () => `${session.value?.workoutName ?? 'Trening'} — Siłka` }
               :disabled="saving > 0 || invalidCount > 0"
               @click="openReplacement(exercise.id)"
             >
-              Podmień ćwiczenie z katalogu
+              Zamienniki ćwiczenia
             </UiBaseButton>
             <p
               v-if="exercise.notes"
@@ -557,6 +557,7 @@ useHead({ title: () => `${session.value?.workoutName ?? 'Trening'} — Siłka` }
           Wybierz zamiennik dla: {{ replacementExercise?.name }}.
         </p>
         <LazyPlansExercisePicker
+          :replacing="replacementExercise ? { id: replacementExercise.exerciseId, name: replacementExercise.name, equipment: replacementExercise.equipment } : undefined"
           @select="replacement = $event"
           @close="closeReplacement"
         />

@@ -26,5 +26,5 @@ export function useCatalog() {
     catch (cause) { if (current === request) error.value = cause instanceof Error ? cause.message : 'Nie udało się pobrać ćwiczeń.' }
     finally { if (current === request) pending.value = false }
   }
-  return { items, groups, muscleGroups, total, search, pending, error, load }
+  return { catalog: readonly(catalog), items, groups, muscleGroups, total, search, pending, error, load }
 }
