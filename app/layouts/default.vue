@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { user } = useAuth()
 const pwa = usePwaState()
+provideAdminAccess()
 const initial = computed(() => user.value?.email?.slice(0, 1).toUpperCase() ?? 'S')
 </script>
 
