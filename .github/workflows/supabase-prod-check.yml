@@ -1,0 +1,51 @@
+name: Supabase production access check
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: supabase-prod-audit
+    timeout-minutes: 2
+    steps:
+      - name: Read migration count without exposing metadata
+        env:
+          SUPABASE_TOKEN: ${{ secrets.SUPABASE_PROD_TRIAL_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          token = os.environ.pop('SUPABASE_TOKEN', '')
+          if not token:
+              raise SystemExit('Missing Supabase environment secret.')
+          url = 'https://api.supabase.com/v1/projects/dtuyllkefazftqphwfdc/database/migrations'
+          request = urllib.request.Request(
+              url, method='GET',
+              headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/json'},
+          )
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(request, timeout=15) as result:
+                  payload = json.loads(result.read(1048577))
+          except urllib.error.HTTPError as error:
+              raise SystemExit(f'Supabase Management API returned HTTP {error.code}.') from None
+          except (OSError, ValueError):
+              raise SystemExit('Cannot read migration metadata from Supabase.') from None
+
+          if not isinstance(payload, list) or not all(
+              isinstance(row, dict) and isinstance(row.get('version'), str) for row in payload
+          ):
+              raise SystemExit('Unexpected migration metadata format.')
+          print(f'Production Supabase read succeeded; applied migrations: {len(payload)}.')
+          PY
