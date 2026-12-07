@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { Workout, WorkoutSet, PreviousSets, NextLoadDecision } from '#shared/schemas/workouts'
+import type { ExerciseGuideFields } from '#shared/schemas/exercise-guide'
 import { nextWorkoutSet, previousRestSets } from '~/domain/workout-focus'
 
-const props = defineProps<{ session: Workout, previous: PreviousSets, editable: boolean, decisionEditable: boolean, busy: boolean }>()
+const props = defineProps<{ session: Workout, previous: PreviousSets, editable: boolean, decisionEditable: boolean, busy: boolean, guides?: Record<string, ExerciseGuideFields> }>()
 defineEmits<{ change: [exerciseId: string, set: WorkoutSet], decision: [exerciseId: string, decision: NextLoadDecision], validity: [id: string, invalid: boolean], stop: [], extend: [], finish: [], list: [], replace: [exerciseId: string] }>()
 const selectedId = defineModel<string | null>('selectedId', { default: null })
 const selectionOpen = ref(false)
@@ -54,6 +55,7 @@ function choose(id: string) {
       <ExercisesGuide
         :name="target.exercise.name"
         :exercise-id="target.exercise.exerciseId"
+        :override="guides?.[target.exercise.exerciseId]"
       />
       <WorkoutPreviousDecision :previous="previous.find(item => item.workoutExerciseId === target?.exercise.id)" />
       <button

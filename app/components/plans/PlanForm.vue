@@ -150,6 +150,7 @@ function submit() {
               v-if="exerciseInfo(exercise.exerciseId)"
               :name="exerciseInfo(exercise.exerciseId)!.name"
               :exercise-id="exercise.exerciseId"
+              :override="exerciseInfo(exercise.exerciseId) ?? undefined"
             />
             <div class="flex items-center justify-between gap-2">
               <label class="text-xs text-secondary">Odpoczynek (s)<input
