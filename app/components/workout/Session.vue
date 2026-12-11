@@ -8,7 +8,7 @@ import { finishWorkout, workoutSummary } from '~/domain/workouts'
 import { replaceWorkoutExercise } from '~/domain/workout-replacement'
 import { signalNextSet } from '~/services/workout-feedback'
 import { downloadPlanExport } from '~/services/plan-transfer'
-import { fetchPlanReplacementContext } from '~/services/workouts'
+import { fetchOlderWorkoutSets, fetchPlanReplacementContext } from '~/services/workouts'
 
 const props = defineProps<{
   id: string
@@ -18,6 +18,9 @@ const client = usePlanClient()
 const { user } = useAuthState()
 const { session, local, deleted, loading, pageError, error, storageError, syncing, saving, deleting, update, sync, load, cancelStart, remove, changeDecision } = useWorkoutPage(props.id)
 const pwa = usePwaState()
+function loadOlderHistory(exerciseId: string, before: string) {
+  return fetchOlderWorkoutSets(client, props.id, exerciseId, before)
+}
 const guides = shallowRef<Record<string, ExerciseGuideFields>>({})
 const catalogIds = computed(() => [...new Set(session.value?.exercises.map(item => item.exerciseId) ?? [])].sort().join(','))
 watch([catalogIds, () => pwa.value.offline, () => user.value?.id], async ([ids, offline, owner], _, onCleanup) => {
@@ -362,6 +365,8 @@ useHead({ title: () => `${session.value?.workoutName ?? 'Trening'} — Siłka` }
           v-model:selected-id="selectedSetId"
           :session="session"
           :previous="local?.previous ?? []"
+          :timezone="profile.data.value?.timezone"
+          :load-older-history="loadOlderHistory"
           :guides="guides"
           :editable="editable"
           :decision-editable="decisionEditable"

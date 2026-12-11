@@ -76,6 +76,13 @@ export async function fetchPreviousSets(client: Client, id: string) {
   if (error) throw new Error('Nie udało się pobrać poprzednich wyników.')
   return previousSetsSchema.parse(data)
 }
+export async function fetchOlderWorkoutSets(client: Client, sessionId: string, exerciseId: string, before: string) {
+  const { data, error } = await client.rpc('older_workout_sets', {
+    p_session_id: sessionId, p_workout_exercise_id: exerciseId, p_before: before,
+  }).abortSignal(AbortSignal.timeout(12000))
+  if (error) throw new Error('Nie udało się wczytać wcześniejszych treningów.')
+  return previousSetsSchema.max(2).parse(data)
+}
 export async function fetchWorkoutDashboard(client: Client, timezone: string) {
   const signal = AbortSignal.timeout(12000)
   const activeRequest = client.from('workout_sessions').select('id').eq('status', 'active').abortSignal(signal).maybeSingle()
