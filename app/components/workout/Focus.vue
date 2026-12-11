@@ -3,7 +3,7 @@ import type { Workout, WorkoutSet, PreviousSets, NextLoadDecision } from '#share
 import type { ExerciseGuideFields } from '#shared/schemas/exercise-guide'
 import { nextWorkoutSet, previousRestSets } from '~/domain/workout-focus'
 
-const props = defineProps<{ session: Workout, previous: PreviousSets, editable: boolean, decisionEditable: boolean, busy: boolean, guides?: Record<string, ExerciseGuideFields> }>()
+const props = defineProps<{ session: Workout, previous: PreviousSets, editable: boolean, decisionEditable: boolean, busy: boolean, guides?: Record<string, ExerciseGuideFields>, timezone?: string, loadOlderHistory: (exerciseId: string, before: string) => Promise<PreviousSets> }>()
 defineEmits<{ change: [exerciseId: string, set: WorkoutSet], decision: [exerciseId: string, decision: NextLoadDecision], validity: [id: string, invalid: boolean], stop: [], extend: [], finish: [], list: [], replace: [exerciseId: string] }>()
 const selectedId = defineModel<string | null>('selectedId', { default: null })
 const selectionOpen = ref(false)
@@ -13,6 +13,7 @@ const target = computed(() => nextWorkoutSet(props.session, selectedId.value))
 const completed = computed(() => props.session.exercises.reduce((sum, item) => sum + item.sets.filter(set => set.status === 'completed').length, 0))
 const total = computed(() => props.session.exercises.reduce((sum, item) => sum + item.sets.length, 0))
 const previousSet = computed(() => target.value ? props.previous.find(item => item.workoutExerciseId === target.value?.exercise.id)?.sets.find(set => set.position === target.value?.setIndex && set.setType === target.value?.set.setType) : undefined)
+const latestHistory = computed(() => props.previous.find(item => item.workoutExerciseId === target.value?.exercise.id))
 const history = computed(() => target.value ? previousRestSets(target.value.exercise, target.value.setIndex, props.previous) : null)
 watch([() => target.value?.set.id, () => Boolean(props.session.restEndsAt)], () => {
   historyOpen.value = false
@@ -175,20 +176,18 @@ function choose(id: string) {
       </UiBaseButton>
     </section>
     <UiDialog
-      v-if="historyOpen && target && history?.sets.length && !session.restEndsAt"
-      title="Poprzedni trening"
+      v-if="historyOpen && target && latestHistory && history?.sets.length && !session.restEndsAt"
+      title="Historia ćwiczenia"
       @close="closeHistory"
     >
-      <div class="space-y-3">
-        <p class="font-medium">
-          {{ target.exercise.name }}
-        </p>
-        <WorkoutPreviousSetList
-          :history="history"
-          :convention="target.exercise.weightConvention"
-          matching-label="Odpowiednik bieżącej serii"
-        />
-      </div>
+      <WorkoutSetHistory
+        :key="target.set.id"
+        :exercise="target.exercise"
+        :set-index="target.setIndex"
+        :latest="latestHistory"
+        :timezone="timezone"
+        :load-older="loadOlderHistory"
+      />
     </UiDialog>
     <UiDialog
       v-if="selectionOpen"

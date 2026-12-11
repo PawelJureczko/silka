@@ -7,7 +7,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
     return nextResolve(new URL('../../shared/schemas/workouts.ts', import.meta.url).href, context)
   return nextResolve(specifier, context)
 } })
-const { deleteWorkout, isWorkoutDeleted, startWorkout, saveWorkout, fetchWorkout, WorkoutConflict, WorkoutDeleted } = await import('../../app/services/workouts.ts')
+const { deleteWorkout, isWorkoutDeleted, startWorkout, saveWorkout, fetchWorkout, fetchOlderWorkoutSets, WorkoutConflict, WorkoutDeleted } = await import('../../app/services/workouts.ts')
 
 function clientFor({ marker = { data: null, error: null }, rpc = { data: null, error: null }, session = { data: null, error: null } } = {}) {
   return {
@@ -37,4 +37,21 @@ test('spóźniony start, zapis i odczyt rozpoznają trwale usunięte UUID', asyn
   await assert.rejects(fetchWorkout(clientFor({ marker }), 'session'), WorkoutDeleted)
   await assert.rejects(saveWorkout(clientFor({ rpc: { error: { code: '42501' } } }), 'session', 1, 'operation', {}), /Brak dostępu/)
   await assert.rejects(fetchWorkout(clientFor({ marker, session: { error: { code: 'timeout' } } }), 'session'), /odczytać treningu/)
+})
+
+test('historia pobiera najwyżej dwie wcześniejsze sesje dla ćwiczenia i nie myli błędu z końcem listy', async () => {
+  const startedAt = '2026-12-10T18:00:00+00:00'
+  const exerciseId = '00000000-0000-4000-8000-000000000001'
+  const result = { workoutExerciseId: exerciseId, startedAt, nextLoadDecision: 'maintain', sets: [{ position: 0, setType: 'working', reps: 10, weightKg: 45 }] }
+  const client = {
+    rpc(name, args) {
+      assert.equal(name, 'older_workout_sets')
+      assert.deepEqual(args, { p_session_id: 'session', p_workout_exercise_id: exerciseId, p_before: startedAt })
+      return { abortSignal: async () => ({ data: [result], error: null }) }
+    },
+  }
+  assert.deepEqual(await fetchOlderWorkoutSets(client, 'session', exerciseId, startedAt), [result])
+  assert.deepEqual(await fetchOlderWorkoutSets(clientFor({ rpc: { data: [], error: null } }), 'session', exerciseId, startedAt), [])
+  await assert.rejects(fetchOlderWorkoutSets(clientFor({ rpc: { data: [result, result, result], error: null } }), 'session', exerciseId, startedAt))
+  await assert.rejects(fetchOlderWorkoutSets(clientFor({ rpc: { data: null, error: { code: 'PGRST202' } } }), 'session', exerciseId, startedAt), /wczytać wcześniejszych/)
 })

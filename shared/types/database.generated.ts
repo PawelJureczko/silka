@@ -317,6 +317,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"older_workout_sets":
+{ Args: { "p_before": string,"p_session_id": string,"p_workout_exercise_id": string }; Returns: Json
+                           },
 "previous_workout_sets":
 { Args: { "p_session_id": string }; Returns: Json
                            },
